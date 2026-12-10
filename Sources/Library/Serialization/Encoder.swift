@@ -63,7 +63,7 @@ extension XCJSON {
                 let openedExactlyOneContainer = (openedContainer.parentContainer === originalContainer)
                 precondition(openedExactlyOneContainer)
                 currentContainer = originalContainer
-                return openedContainer.finishEncoding()
+                return try openedContainer.finishEncoding()
             }
         }
 
@@ -133,7 +133,7 @@ extension XCJSON.Encoder {
             comment(try Comment(style: style, content: content))
         }
 
-        fileprivate func finishEncoding() -> Value {
+        fileprivate func finishEncoding() throws -> Value {
             preconditionFailure("Abstract")
         }
     }
@@ -168,8 +168,12 @@ extension XCJSON.Encoder {
             encodeValue(.string(value))
         }
 
-        fileprivate override func finishEncoding() -> XCJSON.Encoder.Value {
+        fileprivate override func finishEncoding() throws -> XCJSON.Encoder.Value {
             if let encodedValue {
+                if case let .string(value) = encodedValue, value.utf8.contains(0) {
+                    let location = path.isRoot ? "/" : path.description
+                    throw NSError("Cannot encode a string containing NUL at \(location.smartQuoted)")
+                }
                 return encodedValue
             } else {
                 preconditionFailure()
@@ -225,6 +229,10 @@ extension XCJSON.Encoder {
         }
 
         package func encode<Value: XCJSON.Encodable>(_ value: Value, forUnverifiedKey key: String, unconditionally: Affirmative, density: XCJSON.PrintingDensity? = nil) throws {
+            if key.utf8.contains(0) {
+                let location = path.isRoot ? "/" : path.description
+                throw NSError("Cannot encode a key containing NUL at \(location.smartQuoted): \(key.debugDescription)")
+            }
             #if DEBUG
                 let firstValueForKey = encodedKeys.insert(key).inserted
                 precondition(firstValueForKey, "Encoded the key \(key.smartQuoted) multiple times.")
