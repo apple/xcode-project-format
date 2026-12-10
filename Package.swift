@@ -45,7 +45,11 @@ let package = Package(
         ),
         .testTarget(
             name: "XcodeProjectToolTests",
-            dependencies: ["XcodeProjectTool", "XcodeProjectFormat"],
+            dependencies: [
+                "XcodeProjectFormat",
+                // SwiftPM builds the CLI separately on Windows. Linking it here duplicates main on Swift 6.1.
+                .target(name: "XcodeProjectTool", condition: .when(platforms: [.macOS, .linux])),
+            ],
             path: "Sources/ToolTests",
             resources: [
                 .copy("Fixtures"),
