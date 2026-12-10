@@ -183,6 +183,9 @@ extension XCSchema.Project {
         self = try XCJSON.Decoder.decode(data: data)
     }
 
+    /// Serializes the project as JSON5.
+    ///
+    /// - Throws: An encoding error if the project cannot be serialized, including when a key or string contains a NUL character.
     public func jsonRepresentation() throws -> Data {
         return try XCJSON.Encoder.data(for: self, options: .defaultOptions)
     }

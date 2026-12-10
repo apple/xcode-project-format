@@ -138,9 +138,9 @@ struct XCJSONRoundTrippingTests {
         expectRoundTripEqual(["field": "String"])
     }
 
-    @Test func testAllAsciiCharacterStrings() throws {
-        for ascii in 0..<UInt8(127) {
-            expectRoundTripEqual(String(format: "%c", ascii))
+    @Test func testNonNULASCIICharacterStrings() {
+        for ascii in UInt8(1)..<127 {
+            expectRoundTripEqual(String(UnicodeScalar(ascii)))
         }
     }
 
