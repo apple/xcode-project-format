@@ -43,6 +43,18 @@ let package = Package(
                 .define("ENABLE_PERFORMANCE_TESTS", .when(configuration: .release)),
             ],
         ),
+        .testTarget(
+            name: "XcodeProjectToolTests",
+            dependencies: [
+                "XcodeProjectFormat",
+                // SwiftPM builds the CLI separately on Windows. Linking it here duplicates main on Swift 6.1.
+                .target(name: "XcodeProjectTool", condition: .when(platforms: [.macOS, .linux])),
+            ],
+            path: "Sources/ToolTests",
+            resources: [
+                .copy("Fixtures"),
+            ],
+        ),
     ],
     swiftLanguageModes: [.v6],
 )
