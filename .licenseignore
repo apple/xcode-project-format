@@ -1,4 +1,3 @@
 .editorconfig
 Package.swift
-Sources/ToolTests/Fixtures/expected.project.xcproj
-Sources/ToolTests/Fixtures/input.project.xcproj
+Sources/ToolTests/Fixtures/*
