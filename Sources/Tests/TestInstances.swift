@@ -292,8 +292,15 @@ extension XCSchema.SwiftPackageVersionConstraint: TestInstanceDefining {
 }
 
 extension XCSchema.SwiftPackage: TestInstanceDefining {
-    static let populatedTestValue = Self(location: .remote(.populatedTestValue), traits: [])
-    static let emptyTestValue = Self(location: .local(.emptyTestValue), traits: [])
+    static let populatedTestValue = Self(location: .remote(.populatedTestValue), traits: ["TraitA", "TraitB"])
+    static let emptyTestValue = Self(location: .local(.emptyTestValue), traits: nil)
+    static let additionalTestValues: [Self] = [
+        Self(location: .remote(.populatedTestValue), traits: nil),
+        Self(location: .remote(.populatedTestValue), traits: []),
+        Self(location: .remote(.populatedTestValue), traits: ["TraitA"]),
+        Self(location: .local(.emptyTestValue), traits: []),
+        Self(location: .local(.populatedTestValue), traits: ["TraitA"]),
+    ]
 }
 
 extension XCSchema.Target.Kind: TestInstanceDefining {
